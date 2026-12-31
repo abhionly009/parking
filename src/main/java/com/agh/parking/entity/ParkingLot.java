@@ -1,9 +1,12 @@
 package com.agh.parking.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 
 @Entity
@@ -25,4 +28,9 @@ public class ParkingLot extends BaseEntity {
     @Column(name = "lot_name")
     private String name;
     private String address;
+
+    @OneToMany(mappedBy = "parkingLot")
+    @JsonIgnore
+    private List<ParkingFloor> floors;
+
 }
