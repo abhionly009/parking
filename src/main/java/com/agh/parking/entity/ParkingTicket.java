@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -18,18 +20,19 @@ public class ParkingTicket extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long ticketId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "vehicle_id")
-    private Vehicle vehicleRegistrationNumber;
+    private String vehicleRegistrationNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parking_spot_id")
     private ParkingSpot parkingSpotId;
 
     @Column(updatable = false)
+    @CreationTimestamp
     private LocalDateTime entryTime;
 
     @Column(updatable = false)
+    @UpdateTimestamp
     private LocalDateTime exitTime;
+
     private SpotStatus status;
 }
