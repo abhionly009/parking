@@ -20,13 +20,15 @@ public class ParkingSpot extends BaseEntity {
 
     private String spotNumber;
 
-    private Long floorId;
-
     @Enumerated(EnumType.STRING)
     private VehicleType spotType;
 
     @Enumerated(EnumType.STRING)
     private SpotStatus status;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "floor_id")
+    private ParkingFloor floor;
 
 
 }
