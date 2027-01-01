@@ -1,7 +1,9 @@
 package com.agh.parking.service;
 
-import com.agh.parking.dto.SpotRequestDto;
-import com.agh.parking.dto.SpotResponseDto;
+import com.agh.parking.dto.LotResponseDto;
+import com.agh.parking.dto.spot.LotSpotResponseDto;
+import com.agh.parking.dto.spot.SpotRequestDto;
+import com.agh.parking.dto.spot.SpotResponseDto;
 import com.agh.parking.entity.ParkingFloor;
 import com.agh.parking.entity.ParkingLot;
 import com.agh.parking.entity.ParkingSpot;
@@ -12,6 +14,7 @@ import com.agh.parking.repository.ParkingLotRepository;
 import com.agh.parking.repository.ParkingSpotRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -32,7 +35,7 @@ public class SpotService {
     }
 
 
-    public SpotResponseDto assignSpot(SpotRequestDto spotRequestDto){
+    public LotSpotResponseDto assignSpot(SpotRequestDto spotRequestDto){
 
         ParkingSpot parkingSpot = new ParkingSpot();
         ParkingSpot savedSpot;
@@ -53,20 +56,41 @@ public class SpotService {
         }else {
             throw new ResourceNotFoundException(" No floor found in lot with this floor Id " + spotRequestDto.parkingFloorId());
         }
+        LotResponseDto lotDto = new LotResponseDto(
+                parkingSpot.getFloor().getParkingLot().getId(),
+                parkingSpot.getFloor().getParkingLot().getName(),
+                parkingSpot.getFloor().getParkingLot().getAddress()
+        );
 
-
-        return new SpotResponseDto(savedSpot.getSpotNumber(),
+        SpotResponseDto saved = new SpotResponseDto(
+                savedSpot.getSpotNumber(),
                 savedSpot.getFloor().getId(),
                 savedSpot.getSpotType(),
-                savedSpot.getStatus(),
-                savedSpot.getFloor().getParkingLot().getId(),
-                savedSpot.getFloor().getParkingLot().getName()
+                savedSpot.getStatus()
         );
+
+        return new LotSpotResponseDto(lotDto, Arrays.asList(saved));
 
     }
 
-    public List<ParkingSpot> findAllSpot(){
+    public LotSpotResponseDto findAllSpot(Long floorId, Long lotId){
 
-       return parkingSpotRepository.findAll();
+        List<ParkingSpot> parkingSpots = parkingSpotRepository.findByFloorIdAndFloorParkingLotId(floorId,lotId);
+
+        LotResponseDto lotDto = new LotResponseDto(
+                parkingSpots.get(0).getFloor().getParkingLot().getId(),
+                parkingSpots.get(0).getFloor().getParkingLot().getName(),
+                parkingSpots.get(0).getFloor().getParkingLot().getAddress()
+        );
+        List<SpotResponseDto> response =  parkingSpots.stream()
+                .map(parkingSpot -> new SpotResponseDto(
+                        parkingSpot.getSpotNumber(),
+                        parkingSpot.getFloor().getId(),
+                        parkingSpot.getSpotType(),
+                        parkingSpot.getStatus()
+                        )
+                ).toList();
+
+        return new LotSpotResponseDto(lotDto, response);
     }
 }
